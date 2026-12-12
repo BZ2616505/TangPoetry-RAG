@@ -16,7 +16,6 @@ import hashlib
 import json
 import re
 import sys
-import unicodedata
 import zipfile
 from pathlib import Path
 from typing import Any
@@ -414,7 +413,7 @@ def main() -> int:
                 "notes": record.get("notes") if record.get("notes") is not None else [],
                 "variants": variants,
                 "variant_source_fields": variant_source_fields,
-                "source_work": "中国维基文书《全唐诗》（按 OpenQTS 项目来源说明）",
+                "source_work": "中国维基文库《全唐诗》（按 OpenQTS 项目来源说明）",
                 "source_locator": {"collection": "全唐诗", "volume": volume},
                 "source_url": None,
                 "source_license": license_label,
