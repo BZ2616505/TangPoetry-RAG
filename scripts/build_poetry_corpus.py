@@ -80,12 +80,12 @@ def get_poem_lines(record: dict[str, Any]) -> list[str]:
 def stable_text_key(value: str | None) -> str:
     if value is None:
         return ""
-    return " ".join(unicodedata.normalize("NFC", value).split())
+    return value.strip()
 
 
 def exact_poem_key(lines: list[str]) -> str:
     # Ignore whitespace and line-break differences only; preserve punctuation and characters.
-    return "".join("".join(lines).split())
+    return "".join(line.strip() for line in lines)
 
 
 def safe_filename(value: str) -> str:
