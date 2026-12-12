@@ -61,3 +61,13 @@ python scripts\audit_openqts_dataset.py
 该脚本将生成完整质量审计报告。详细口径见 [docs/openqts_audit.md](docs/openqts_audit.md)。
 
 当前已确认的原始数据规模是 48,300 条来源记录，不等同于去重后的独立作品数量。审计结果以本地实际运行报告为准。
+
+## 标准化知识库生成（V0.3）
+
+完成 OpenQTS 数据质量审计后，在项目根目录运行：
+
+```bat
+python scripts\build_poetry_corpus.py
+```
+
+程序生成 JSONL 主数据、每条来源记录一个 TXT 文件，以及重复候选复核清单和构建报告。全量数据仅保存在本地，不提交到公开仓库。处理规则见 [docs/corpus_build.md](docs/corpus_build.md)。
