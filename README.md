@@ -8,7 +8,7 @@ TangPoetry-RAG — 南京航空航天大学《大模型原理与技术》2026年
 
 ## 当前状态
 
-项目初始化阶段（V0.1）。尚未导入唐诗数据，尚未实现检索、模型推理及评估功能；当前不提供可运行的Demo。
+工程骨架已建立；OpenQTS 原始压缩包已由用户在本地下载并通过校验，初步检查发现主文件含 48,300 条来源记录。当前正在进行数据质量审计，尚未生成标准化 JSONL/TXT 知识库，尚未实现检索、模型推理及评估功能；当前不提供可运行的 Demo。
 
 ## 课程要求
 
@@ -43,7 +43,7 @@ python scripts\download_openqts.py
 python scripts\inspect_openqts_archive.py
 ```
 
-第一条命令从 Zenodo DOI 记录下载 OpenQTS.zip 并校验文件大小/校验和；第二条命令只检查压缩包目录和JSON样例，不修改原始压缩包。完成后请保存终端输出和本地生成的 data/processed/openqts_archive_inventory.json，作为数据导入前的核验依据。
+第一条命令下载或复核 OpenQTS.zip，并刷新 Zenodo 元数据 sidecar（若本地压缩包已通过校验则不会重复下载）；第二条命令检查压缩包目录和 JSON 样例；第三条命令进行记录质量审计，生成 JSON 和 Markdown 报告。以上脚本均不修改原始压缩包。
 
 原始数据和全量派生数据默认保存在本地，不直接提交到 GitHub。实际诗歌数量、作者数量和字段覆盖率以本地检查结果为准。
 
@@ -59,3 +59,5 @@ python scripts\audit_openqts_dataset.py
 ```
 
 该脚本将生成完整质量审计报告。详细口径见 [docs/openqts_audit.md](docs/openqts_audit.md)。
+
+当前已确认的原始数据规模是 48,300 条来源记录，不等同于去重后的独立作品数量。审计结果以本地实际运行报告为准。
