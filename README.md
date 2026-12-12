@@ -30,3 +30,19 @@ TangPoetry-RAG — 南京航空航天大学《大模型原理与技术》2026年
 ## 复现说明
 
 环境依赖和运行命令将在实际开发及测试后补充。禁止将账号密码、API密钥、模型权重或大型生成索引直接提交到Git仓库。
+
+
+## 数据准备（V0.2）
+
+当前确定的主数据源为 OpenQTS，辅助交叉核验数据源为 chinese-poetry。数据来源、版本差异和许可说明见 [docs/dataset_sources.md](docs/dataset_sources.md)，统一字段标准见 [docs/data_schema.md](docs/data_schema.md)。
+
+在项目根目录运行（Python 3.10+，仅使用标准库）：
+
+```bat
+python scripts\download_openqts.py
+python scripts\inspect_openqts_archive.py
+```
+
+第一条命令从 Zenodo DOI 记录下载 OpenQTS.zip 并校验文件大小/校验和；第二条命令只检查压缩包目录和JSON样例，不修改原始压缩包。完成后请保存终端输出和本地生成的 data/processed/openqts_archive_inventory.json，作为数据导入前的核验依据。
+
+原始数据和全量派生数据默认保存在本地，不直接提交到 GitHub。实际诗歌数量、作者数量和字段覆盖率以本地检查结果为准。
