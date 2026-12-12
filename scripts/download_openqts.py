@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Download and verify OpenQTS from Zenodo, and preserve its record metadata.
+r"""Download and verify OpenQTS from Zenodo, and preserve its record metadata.
 
 Run from the repository root:
     python scripts\download_openqts.py
