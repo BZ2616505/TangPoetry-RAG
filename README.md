@@ -46,3 +46,16 @@ python scripts\inspect_openqts_archive.py
 第一条命令从 Zenodo DOI 记录下载 OpenQTS.zip 并校验文件大小/校验和；第二条命令只检查压缩包目录和JSON样例，不修改原始压缩包。完成后请保存终端输出和本地生成的 data/processed/openqts_archive_inventory.json，作为数据导入前的核验依据。
 
 原始数据和全量派生数据默认保存在本地，不直接提交到 GitHub。实际诗歌数量、作者数量和字段覆盖率以本地检查结果为准。
+
+
+## OpenQTS 数据核验进度（V0.3）
+
+本地首次下载及压缩包检查已完成：ZIP 为 15,082,187 bytes，MD5 校验通过；压缩包含 904 个文件、903 个 JSON 文件；主文件 `output/all_poems.json` 报告 48,300 条来源记录，并含作者、统计和900个分卷 JSON 文件。该数字是来源记录数，尚未等同于去重后的独立作品数。
+
+下一步执行：
+
+```bat
+python scripts\audit_openqts_dataset.py
+```
+
+该脚本将生成完整质量审计报告。详细口径见 [docs/openqts_audit.md](docs/openqts_audit.md)。
