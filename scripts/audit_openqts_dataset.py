@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Audit OpenQTS records and volume files without modifying the source archive.
+r"""Audit OpenQTS records and volume files without modifying the source archive.
 
 Run from the repository root:
     python scripts\audit_openqts_dataset.py
