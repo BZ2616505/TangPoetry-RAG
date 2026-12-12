@@ -9,7 +9,7 @@
 - DOI：10.5281/zenodo.21333337
 - 论文：https://aclanthology.org/2026.aacl-long.64/
 - README 声明的底本来源：中国维基文库《全唐诗》
-- README 声明的数据许可：CC BY-SA 4.0
+- README 声明的数据许可：CC BY-SA 4.0（仍需与 Zenodo 发布记录的机器可读许可字段核对）
 - README 声明的代码许可：AGPL-3.0
 
 OpenQTS 提供诗歌 UID、卷次、作者元数据、组诗信息，以及可用时的序、注释和异文。数据记录示例包含 uid、volume、author、title、poem、part_index、total_parts、preface、notes 和 variants 等字段。
@@ -49,6 +49,11 @@ OpenQTS README 将作者资料的部分字段标注为 Wikidata、CBDB、VIAF �
 4. 争议文本、异文和归属问题：标记为待核验，不让生成模型自行补齐。
 
 ## 4. 许可与仓库管理
+
+### Zenodo 许可字段核验注意事项
+
+用户首次运行下载脚本时，终端显示 `License/rights metadata: None`。这并不能证明数据没有许可证：当时脚本只读取了 `metadata.rights`，没有读取 Zenodo API 的 `metadata.license` 字段。Zenodo API 文档将许可标识定义在记录的 metadata.license，并将开放状态放在 metadata.access_right。已更新的下载脚本会同时保存并显示这两个字段。请重新运行 `python scripts\\download_openqts.py` 刷新本地 `zenodo_record_metadata.json`；若 license 仍为空，再以 Zenodo 记录页面 Rights 区域和数据发布说明为准。在许可核验完成前，不上传完整原始语料或全量派生数据到公开仓库。
+
 
 OpenQTS README 声明数据集采用 CC BY-SA 4.0，代码采用 AGPL-3.0。若分发基于该数据集形成的改编数据，应按适用许可履行署名、相同方式共享等义务。具体使用边界以数据发布记录和许可正文为准。
 
