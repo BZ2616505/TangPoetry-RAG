@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+# Credentials
+.env
+.env.*
+!.env.example
+# Generated artifacts and downloaded data
+/data/raw/*
+/data/processed/*
+/data/txt/*
+/database/*
+/indexes/*
+/models/*
+!/data/raw/README.md
+!/data/processed/README.md
+!/data/txt/README.md
+!/database/README.md
+!/indexes/README.md
+!/models/README.md
