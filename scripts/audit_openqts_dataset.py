@@ -149,6 +149,9 @@ def main() -> int:
             missing = collections.Counter()
             nonempty_fields = collections.Counter()
             multipart_records = 0
+            part_index_records = 0
+            part_index_without_total_parts = 0
+            total_parts_counts = collections.Counter()
             preface_records = 0
             notes_records = 0
             variant_records = 0
@@ -204,7 +207,13 @@ def main() -> int:
 
                 part_index = record.get("part_index")
                 total_parts = record.get("total_parts")
-                if (isinstance(total_parts, int) and total_parts > 1) or part_index not in (None, ""):
+                if isinstance(total_parts, int):
+                    total_parts_counts[str(total_parts)] += 1
+                if part_index not in (None, ""):
+                    part_index_records += 1
+                    if not isinstance(total_parts, int):
+                        part_index_without_total_parts += 1
+                if isinstance(total_parts, int) and total_parts > 1:
                     multipart_records += 1
 
                 if nonempty(record.get("preface")):
@@ -215,7 +224,8 @@ def main() -> int:
                     key for key in record
                     if "variant" in key.lower() or "異文" in key
                 ]
-                if any(nonempty(record.get(key)) for key in variant_keys):
+                has_variants = any(nonempty(record.get(key)) for key in variant_keys)
+                if has_variants:
                     variant_records += 1
 
                 compact = compact_record(record)
@@ -233,7 +243,7 @@ def main() -> int:
                     sample_by_condition["missing_title"] = compact
                 if not lines and "missing_poem" not in sample_by_condition:
                     sample_by_condition["missing_poem"] = compact
-                if variant_records and "with_variants" not in sample_by_condition:
+                if has_variants and "with_variants" not in sample_by_condition:
                     sample_by_condition["with_variants"] = compact
 
             duplicate_uids = {key: count for key, count in uid_counts.items() if count > 1}
@@ -302,7 +312,10 @@ def main() -> int:
                 "field_type_counts": {key: dict(value) for key, value in field_types.items()},
                 "author_object_field_counts": dict(author_key_counts),
                 "poem_value_types": dict(poem_value_types),
-                "multipart_record_count": multipart_records,
+                "multipart_record_count_total_parts_gt_1": multipart_records,
+                "part_index_present_record_count": part_index_records,
+                "part_index_without_integer_total_parts_count": part_index_without_total_parts,
+                "total_parts_value_counts": dict(total_parts_counts),
                 "preface_record_count": preface_records,
                 "notes_record_count": notes_records,
                 "records_with_variant_like_fields": variant_records,
@@ -345,7 +358,8 @@ def main() -> int:
                 f"- 唯一 UID 数：{len(uid_counts):,}",
                 f"- 作者规范名数量：{len(author_counts):,}",
                 f"- 卷次文件数：{len(volume_file_names):,}",
-                f"- 有组诗标记的记录数：{multipart_records:,}",
+                f"- total_parts > 1 的记录数：{multipart_records:,}",
+                f"- 含 part_index 的记录数：{part_index_records:,}",
                 f"- 含序文记录数：{preface_records:,}",
                 f"- 含注释记录数：{notes_records:,}",
                 f"- 含异文类字段的记录数：{variant_records:,}",
@@ -390,7 +404,8 @@ def main() -> int:
             print(f"Unique UIDs: {len(uid_counts):,}")
             print(f"Canonical authors: {len(author_counts):,}")
             print(f"Volume JSON files: {len(volume_file_names):,}")
-            print(f"Multipart-marked records: {multipart_records:,}")
+            print(f"Records with total_parts > 1: {multipart_records:,}")
+            print(f"Records with part_index: {part_index_records:,}")
             print(f"Records with prefaces: {preface_records:,}")
             print(f"Records with notes: {notes_records:,}")
             print(f"Records with variant-like fields: {variant_records:,}")
