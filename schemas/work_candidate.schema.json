@@ -216,6 +216,13 @@
     "created_at": {
       "type": "string",
       "format": "date-time"
+    },
+    "source_partition_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
     }
   },
   "required": [
@@ -237,7 +244,8 @@
     "review",
     "algorithm_id",
     "algorithm_version",
-    "created_at"
+    "created_at",
+    "source_partition_ids"
   ],
   "additionalProperties": false
 }
