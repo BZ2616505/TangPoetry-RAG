@@ -102,7 +102,7 @@ V0.2 的 `poem_id` 在迁移期间可以作为旧版兼容字段，但不得再�
 | ID | 建议规则 | 注意事项 |
 |---|---|---|
 | SourceDataset ID | 固定 slug，如 `openqts`、`chinese_poetry_b1`、`chinese_poetry_b2` | B1、B2 虽来自同一仓库，但数据集结构不同，应分开登记 |
-| SourceRecord ID | 来源 slug + 发布版本 + 原始 UID；无 UID 时使用文件路径 + 数组索引 | 不得只用题名或作者生成 |
+| SourceRecord ID | 来源 slug + 发布版本 + 文件路径 + 原始 UID（如有）+ 数组索引 | 不得只用题名或作者生成 |
 | SourceOccurrence ID | SourceRecord ID + 片段定位符；整条记录即一个诗歌单元时用 `self` | B2 子单元必须保留父记录定位 |
 | TextVersion ID | SourceOccurrence ID + 文本角色 + 规范化配置 ID + 文本 SHA-256 | 不同规范化配置不能共用版本 ID |
 | WorkCandidate ID | 候选算法版本/规范化配置 ID + 规范化文本哈希 | 只表示候选匹配簇 |
@@ -110,7 +110,7 @@ V0.2 的 `poem_id` 在迁移期间可以作为旧版兼容字段，但不得再�
 | Evidence ID | 独立生成，如 `EVD-<UUID>` | 每条证据单独可追踪 |
 | RAGDocument ID | 来源单元/文本版本 + 切片策略 + 切片位置 | 重建索引时应能复现或明确版本变化 |
 
-发布版本必须不可变。OpenQTS 可记录 Zenodo DOI 和记录版本；chinese-poetry 应优先记录下载时 Git commit，如未取得 commit，则记录 ZIP SHA-256 和下载 URL。文件路径与数组索引是来源定位的一部分。
+发布版本必须不可变。OpenQTS 记录 Zenodo DOI、记录版本及本地 ZIP SHA-256；chinese-poetry 记录下载时 Git commit（如可取得）及所选 JSON 文件集合的目录快照 SHA-256。未取得 Git commit 时，以目录快照 SHA-256 标识本地版本。文件路径与数组索引始终是来源定位的一部分，即使来源记录有原生 UID，也保留数组索引以避免重复 UID 导致 ID 冲突。
 
 ### 4.1 现有《江行无题》试验输出的迁移说明
 
