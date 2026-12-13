@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.import_sources_v1 import make_candidate, normalize_match_text
+from scripts.import_sources_v1 import make_candidate, normalize_match_text, source_json_files, source_record_id
 from scripts.v1_schema import load_validators, validate_object
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -58,6 +58,32 @@ class V1ImporterUnitTests(unittest.TestCase):
         self.assertEqual(errors, [])
         self.assertFalse(candidate["historical_identity_confirmed"])
         self.assertEqual(len(candidate["source_partition_ids"]), 2)
+
+
+    def test_source_record_id_remains_unique_when_native_id_repeats(self):
+        first = source_record_id("b1", "release", "poet.tang.12000.json", "duplicate-id", 10)
+        second = source_record_id("b1", "release", "poet.tang.12000.json", "duplicate-id", 11)
+        self.assertNotEqual(first, second)
+
+    def test_source_file_filters_exclude_non_poem_json(self):
+        with tempfile.TemporaryDirectory(prefix="tangpoetry-source-filter-") as temp_dir:
+            root = Path(temp_dir)
+            b1 = root / "b1"
+            b2 = root / "b2"
+            b1.mkdir()
+            b2.mkdir()
+            (b1 / "poet.tang.12000.json").write_text("[]", encoding="utf-8")
+            (b1 / "authors.tang.json").write_text("[]", encoding="utf-8")
+            (b2 / "239.json").write_text("[]", encoding="utf-8")
+            (b2 / "readme.json").write_text("{}", encoding="utf-8")
+            self.assertEqual(
+                [path.name for path in source_json_files(b1, "b1")],
+                ["poet.tang.12000.json"],
+            )
+            self.assertEqual(
+                [path.name for path in source_json_files(b2, "b2")],
+                ["239.json"],
+            )
 
     def test_single_partition_candidate_is_not_promoted_to_a_work(self):
         member = {
