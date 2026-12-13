@@ -460,8 +460,8 @@ def source_record_id(
     native_id: str | None,
     record_index: int,
 ) -> str:
-    identity = native_id if native_id else f"index:{record_index}"
-    return f"{dataset_id}@{release_id}:{file_path}#{identity}"
+    identity = native_id if native_id else "no-native-id"
+    return f"{dataset_id}@{release_id}:{file_path}#{identity}@index:{record_index}"
 
 
 def collect_variant_fields(record: dict[str, Any]) -> dict[str, Any]:
