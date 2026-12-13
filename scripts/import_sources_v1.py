@@ -937,7 +937,11 @@ def finalize_candidates(
             sequence_conflict_count += 1
         if "TEXT_VARIANT" in candidate["conflict_flags"]:
             text_variant_count += 1
-        pairwise_edges += len(members) * (len(members) - 1) // 2
+        partition_counts = Counter(item["source_partition_id"] for item in members)
+        partition_sizes = [partition_counts[key] for key in sorted(partition_counts)]
+        for left_index, left_size in enumerate(partition_sizes):
+            for right_size in partition_sizes[left_index + 1:]:
+                pairwise_edges += min(left_size, right_size)
         priority_counts[candidate["review"]["priority"]] += 1
 
     temporary_path = occurrence_path.with_suffix(occurrence_path.suffix + ".tmp")
