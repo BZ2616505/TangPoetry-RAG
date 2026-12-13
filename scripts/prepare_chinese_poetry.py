@@ -51,6 +51,35 @@ def norm(value: Any) -> str:
     return " ".join(unicodedata.normalize("NFC", str(value)).split())
 
 
+def chinese_volume_number(value: Any) -> int | None:
+    """Parse a volume label such as 卷一, 卷十二, 卷二百三十 or 795."""
+    text = norm(value)
+    if text.startswith("卷"):
+        text = text[1:]
+    if not text:
+        return None
+    if text.isdigit():
+        return int(text)
+    digits = {"零": 0, "〇": 0, "一": 1, "二": 2, "两": 2, "三": 3,
+              "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
+    units = {"十": 10, "百": 100, "千": 1000}
+    total = 0
+    section = 0
+    number = 0
+    for char in text:
+        if char in digits:
+            number = digits[char]
+        elif char in units:
+            unit = units[char]
+            if number == 0:
+                number = 1
+            section += number * unit
+            number = 0
+        else:
+            return None
+    return total + section + number
+
+
 def poem_text(record: dict[str, Any]) -> str:
     paragraphs = record.get("paragraphs")
     if isinstance(paragraphs, list):
@@ -160,16 +189,13 @@ def inspect_dataset(
                 ids.add(record_id)
 
             if expected_volume is not None:
-                actual_volume = norm(record.get("volume"))
-                if actual_volume and actual_volume not in (
-                    f"卷{expected_volume}", f"卷{expected_volume:03d}",
-                    str(expected_volume), f"{expected_volume:03d}",
-                ):
+                actual_volume = chinese_volume_number(record.get("volume"))
+                if actual_volume is not None and actual_volume != expected_volume:
                     volume_mismatches.append({
                         "file": member,
                         "record_index": index,
                         "expected_volume": expected_volume,
-                        "actual_volume": actual_volume,
+                        "actual_volume": record.get("volume"),
                     })
 
         per_file.append({
@@ -256,6 +282,11 @@ def main() -> int:
                 zf, b1_members, "全唐诗（B1）",
                 ("title", "author", "paragraphs", "id"),
             )
+            b1_unexpected_record_counts = [
+                item for item in b1["per_file_record_counts"]
+                if item["record_count"] != 1000
+            ]
+
             print("Auditing B2: 御定全唐詩...")
             b2 = inspect_dataset(
                 zf, b2_members, "御定全唐詩（B2）",
@@ -307,6 +338,7 @@ def main() -> int:
         "b1_chunk_numbers": b1_numbers,
         "b1_missing_chunks": missing_b1_chunks,
         "b1_unexpected_chunks": unexpected_b1_chunks,
+        "b1_files_not_1000_records": b1_unexpected_record_counts,
         "b2_volume_numbers": b2_numbers,
         "b2_missing_volumes": missing_b2_volumes,
         "b2_unexpected_volumes": unexpected_b2_volumes,
@@ -351,6 +383,7 @@ def main() -> int:
         f"- 实际记录数：{b1['record_count']:,}",
         f"- 作者名称数：{b1['distinct_author_names']:,}",
         f"- 缺失分片：{missing_b1_chunks}",
+        f"- 非1000条记录的分片：{b1_unexpected_record_counts}",
         f"- 缺失/空字段：{json.dumps(b1['missing_or_empty_field_counts'], ensure_ascii=False)}",
         "",
         "## B2：御定全唐詩",
@@ -383,6 +416,7 @@ def main() -> int:
     print(f"Extracted bytes: {extracted_bytes:,}")
     print(f"B1 files / records: {b1['file_count']} / {b1['record_count']:,}")
     print(f"B1 missing chunks: {missing_b1_chunks}")
+    print(f"B1 files not containing 1000 records: {len(b1_unexpected_record_counts)}")
     print(f"B2 volumes / records: {b2['file_count']} / {b2['record_count']:,}")
     print(f"B2 missing volumes: {missing_b2_volumes}")
     print(f"Tang author file: {author_stats}")
