@@ -238,7 +238,7 @@ def directory_snapshot(root: Path) -> dict[str, Any]:
 
     digest = aggregate.hexdigest()
     commit = git_commit_for(root)
-    release_id = f"git:{commit}" if commit else f"snapshot-sha256:{digest}"
+    release_id = f"git:{commit}:snapshot-sha256:{digest}" if commit else f"snapshot-sha256:{digest}"
     return {
         "files": files,
         "file_count": len(files),
@@ -383,7 +383,7 @@ def openqts_dataset_info(
         or "unknown"
     )
     doi = metadata.get("doi") or OPENQTS_DOI
-    release_id = f"zenodo:{doi}:record-version:{record_version}"
+    release_id = f"zenodo:{doi}:record-version:{record_version}:sha256:{digest}"
     dataset = make_dataset_object(
         dataset_id="openqts",
         dataset_name="OpenQTS",
