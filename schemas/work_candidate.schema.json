@@ -16,7 +16,7 @@
       "enum": [
         "unverified",
         "under_review",
-        "accepted_as_work",
+        "resolved_to_work",
         "rejected",
         "split",
         "merged"
