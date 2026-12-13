@@ -8,7 +8,7 @@ TangPoetry-RAG — 南京航空航天大学《大模型原理与技术》2026年
 
 ## 当前状态
 
-工程骨架已建立；OpenQTS 原始压缩包已由用户在本地下载并通过校验，初步检查发现主文件含 48,300 条来源记录。当前正在进行数据质量审计，尚未生成标准化 JSONL/TXT 知识库，尚未实现检索、模型推理及评估功能；当前不提供可运行的 Demo。
+工程骨架和第一轮数据源审计已完成。当前本地审计记录数：OpenQTS 48,300 条、chinese-poetry B1 57,607 条、B2 43,103 条。以上均为来源记录数，不等同于独立作品数。已完成《江行无题一百首》四来源候选映射试验（400 条来源单元、205 个候选文本簇），尚未裁决历史作者归属。统一数据模型 V1.0 规范与 JSON Schema 已在功能分支中建立；全量统一导入、检索索引、模型推理、评估及 Web Demo 尚未完成。
 
 ## 课程要求
 
@@ -43,7 +43,7 @@ python scripts\download_openqts.py
 python scripts\inspect_openqts_archive.py
 ```
 
-第一条命令下载或复核 OpenQTS.zip，并刷新 Zenodo 元数据 sidecar（若本地压缩包已通过校验则不会重复下载）；第二条命令检查压缩包目录和 JSON 样例；第三条命令进行记录质量审计，生成 JSON 和 Markdown 报告。以上脚本均不修改原始压缩包。
+第一条命令下载或复核 OpenQTS.zip，并刷新 Zenodo 元数据 sidecar（若本地压缩包已通过校验则不会重复下载）；第二条命令检查压缩包目录和 JSON 样例。完成后再运行 python scripts\\audit_openqts_dataset.py 进行记录质量审计并生成 JSON 和 Markdown 报告。以上脚本均不修改原始压缩包。
 
 原始数据和全量派生数据默认保存在本地，不直接提交到 GitHub。实际诗歌数量、作者数量和字段覆盖率以本地检查结果为准。
 
@@ -71,3 +71,12 @@ python scripts\build_poetry_corpus.py
 ```
 
 程序生成 JSONL 主数据、每条来源记录一个 TXT 文件，以及重复候选复核清单和构建报告。全量数据仅保存在本地，不提交到公开仓库。处理规则见 [docs/corpus_build.md](docs/corpus_build.md)。
+
+
+## 统一数据模型（V1.0）
+
+统一数据模型规范见 [docs/data_schema.md](docs/data_schema.md)。该规范将 SourceDataset、SourceRecord、SourceOccurrence、TextVersion、WorkCandidate、WorkEntity、AuthorEntity、Evidence 和 RAGDocument 分开建模。
+
+对应的 JSON Schema 位于 `schemas/`。其中 SourceRecord 表示来源数据中的原始顶层记录，SourceOccurrence 表示记录内的诗歌单元或候选文本单元；两者不能默认视为一一对应。算法生成的 WorkCandidate 也不等同于已经核验的历史作品实体 WorkEntity。
+
+当前 V1.0 规范已进入功能分支，仍需经过全量导入程序验证后再冻结。JSON Schema 约束数据结构，不替代文献考证和人工审核。
