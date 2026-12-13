@@ -89,7 +89,9 @@ V0.2 的 \`poem_id\` 在迁移期间可以作为旧版兼容字段，但不得�
 - 多个 SourceOccurrence 可以进入同一个 WorkCandidate；单来源、未匹配的单元也可以形成独立候选。
 - 一个 WorkCandidate 可以在审核后映射到一个 WorkEntity；也可能被拆分、合并或驳回。
 - 一个 WorkEntity 可以关联多个来源单元、多个文本版本和多条 Evidence。
-- 一个 RAGDocument 必须能回溯至少一个 SourceOccurrence 和对应 TextVersion；如果已确认 WorkEntity，也可同时关联 Work ID。
+- 一个 AuthorEntity 可以有多个来源名称、别名或待核验的名称主张；同名不等于同一人物。
+- WorkEntity 的作者归属主张可以关联 AuthorEntity，也可以暂时只保留来源记录中的作者字符串。
+- 一个 RAGDocument 必须能回溯至少一个 SourceOccurrence、一个或多个 TextVersion 及对应引用；如果已确认 WorkEntity，也可同时关联 Work ID。
 
 ## 4. ID 生成与稳定性规则
 
@@ -143,7 +145,8 @@ V0.2 的 \`poem_id\` 在迁移期间可以作为旧版兼容字段，但不得�
 
 - \`author_as_recorded\` 只表示来源记录写了什么，不代表本项目认可该作者归属。
 - \`canonical_author\` 不得由文本匹配程序自动填写。
-- 作者归属应保存为可并存的 attribution assertions，每条主张关联来源和证据。
+- 作者归属应保存为可并存的 attribution assertions，每条主张关联来源和证据；必要时再关联已消歧的 AuthorEntity。
+- AuthorEntity 的名称、别名、生平等信息也必须保留来源和证据，不得仅凭同名字符串合并人物。
 - 题名、卷次、序号、组诗分篇信息也应保存来源主张，不得将不同来源值静默覆盖成一个值。
 - 精确正文匹配只说明在指定规范化规则下文本相同，不证明历史作品身份、作者、底本或权威版本相同。
 - 同名同作者、同文异作者、跨序号、异文、长篇分段、组诗拆分等情况均进入相应复核流程。
