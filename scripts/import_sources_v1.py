@@ -19,7 +19,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
 
-from v1_schema import load_validators, validate_jsonl_file, validate_object
+try:
+    from scripts.v1_schema import load_validators, validate_jsonl_file, validate_object
+except ModuleNotFoundError:
+    from v1_schema import load_validators, validate_jsonl_file, validate_object
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OPENQTS_ARCHIVE = REPO_ROOT / "data/raw/OpenQTS/OpenQTS.zip"
