@@ -1202,14 +1202,14 @@ def run_import(args: argparse.Namespace) -> dict[str, Any]:
             dataset_entries["chinese_poetry_b1"], dataset_snapshots["chinese_poetry_b1"] = (
                 chinese_poetry_dataset_info(
                     "chinese_poetry_b1", "chinese-poetry B1 全唐诗",
-                    args.b1_dir, retrieved_at
+                    args.b1_dir, retrieved_at, "b1"
                 )
             )
         if "b2" in selected:
             dataset_entries["chinese_poetry_b2"], dataset_snapshots["chinese_poetry_b2"] = (
                 chinese_poetry_dataset_info(
                     "chinese_poetry_b2", "chinese-poetry B2 御定全唐詩",
-                    args.b2_dir, retrieved_at
+                    args.b2_dir, retrieved_at, "b2"
                 )
             )
 
