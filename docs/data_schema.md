@@ -217,6 +217,7 @@ V0.2 的 `poem_id` 在迁移期间可以作为旧版兼容字段，但不得再�
 | `schemas/text_version.schema.json` | 原文及派生文本版本 |
 | `schemas/work_candidate.schema.json` | 算法候选作品簇 |
 | `schemas/work_entity.schema.json` | 经审核的正式作品实体 |
+| `schemas/author_entity.schema.json` | 作者人物实体及名称消歧信息 |
 | `schemas/evidence.schema.json` | 主张及其证据 |
 | `schemas/rag_document.schema.json` | RAG 检索文档/切片 |
 
