@@ -79,7 +79,7 @@ V1.0 会正确区分顶层来源记录与诗歌来源单元：
 - B1：data/raw/chinese-poetry/全唐诗/
 - B2：data/raw/chinese-poetry/御定全唐詩/json/
 
-如本地目录不同，可通过 --openqts-archive、--openqts-metadata、--b1-dir、--b2-dir 指定路径。
+如本地目录不同，可通过 --openqts-archive、--openqts-metadata、--b1-dir、--b2-dir 指定路径。B1 只读取 poet.tang.*.json 诗歌分片，不会把作者元数据 JSON 当成诗歌记录；B2 只读取数字卷号命名的 JSON 文件。
 
 ## 6. V1.0 输出文件
 
