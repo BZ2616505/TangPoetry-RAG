@@ -493,6 +493,8 @@ def make_source_record(
     )
     partition_id = source_partition_id(dataset_id, release_id, file_path)
     author_name, author_value, author_metadata = author_values(record)
+    if author_value is not None and not isinstance(author_value, (str, dict)):
+        author_value = str(author_value)
     title = nonempty_string(record.get("title"))
     volume = scalar_as_recorded(record.get("volume"))
     quality_flags = ["CANONICAL_JSON_PAYLOAD_HASH"]
@@ -559,7 +561,7 @@ def make_occurrence_and_versions(
     part_index: int | None,
     total_parts: int | None,
     created_at: str,
-) -> tuple[dict[str, Any], list[dict[str, Any]], str]:
+) -> tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any]]:
     record_id = source_record["source_record_id"]
     occurrence_id = (
         f"{record_id}::self" if fragment_index is None
@@ -690,7 +692,8 @@ def add_record_and_occurrences(
         file_volume_number=file_volume_number,
     )
     source_record["_source_partition_id"] = partition_id
-    source_record["_source_partition_id"] = partition_id
+    if forced_b2_group_split:
+        source_record["extracted_fields"]["segment_semantics"] = "group_member"
     source_record_for_output = dict(source_record)
     source_record_for_output.pop("_source_partition_id", None)
     errors = validate_object(validators["source_records"], source_record_for_output)
@@ -1265,6 +1268,11 @@ def run_import(args: argparse.Namespace) -> dict[str, Any]:
                     validators, groups, counters, created_at,
                 )
 
+        records_stream.flush()
+        occurrences_stream.flush()
+        text_stream.flush()
+        candidates_stream.flush()
+        occurrences_stream.close()
         candidate_stats = finalize_candidates(
             groups, candidates_stream, output_paths["source_occurrences"],
             validators, created_at,
