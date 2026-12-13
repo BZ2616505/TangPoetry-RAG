@@ -83,10 +83,6 @@
       },
       "uniqueItems": true
     },
-    "text_version_id": {
-      "type": "string",
-      "minLength": 1
-    },
     "chunking": {
       "type": "object",
       "properties": {
@@ -227,87 +223,6 @@
       ],
       "additionalProperties": false
     },
-    "citation": {
-      "type": "object",
-      "properties": {
-        "source_dataset_id": {
-          "type": "string",
-          "minLength": 1
-        },
-        "source_release_id": {
-          "type": "string",
-          "minLength": 1
-        },
-        "source_record_id": {
-          "type": "string",
-          "minLength": 1
-        },
-        "source_occurrence_id": {
-          "type": "string",
-          "minLength": 1
-        },
-        "source_file_path": {
-          "type": "string",
-          "minLength": 1
-        },
-        "source_locator": {
-          "type": "string",
-          "minLength": 1
-        },
-        "source_url": {
-          "anyOf": [
-            {
-              "type": "string",
-              "format": "uri"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "doi": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "license_identifier": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "license_status": {
-          "enum": [
-            "verified",
-            "declared",
-            "unverified",
-            "unknown"
-          ]
-        }
-      },
-      "required": [
-        "source_dataset_id",
-        "source_release_id",
-        "source_record_id",
-        "source_occurrence_id",
-        "source_file_path",
-        "source_locator",
-        "source_url",
-        "doi",
-        "license_identifier",
-        "license_status"
-      ],
-      "additionalProperties": false
-    },
     "provenance_status": {
       "enum": [
         "source_verbatim",
@@ -319,6 +234,99 @@
     "created_at": {
       "type": "string",
       "format": "date-time"
+    },
+    "citations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "source_dataset_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_release_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_record_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_occurrence_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_file_path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_locator": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uri"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "doi": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "license_identifier": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "license_status": {
+            "enum": [
+              "verified",
+              "declared",
+              "unverified",
+              "unknown"
+            ]
+          }
+        },
+        "required": [
+          "source_dataset_id",
+          "source_release_id",
+          "source_record_id",
+          "source_occurrence_id",
+          "source_file_path",
+          "source_locator",
+          "source_url",
+          "doi",
+          "license_identifier",
+          "license_status"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "text_version_ids": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
     }
   },
   "required": [
@@ -332,12 +340,12 @@
     "candidate_work_id",
     "source_occurrence_ids",
     "source_record_ids",
-    "text_version_id",
     "chunking",
     "retrieval_metadata",
-    "citation",
     "provenance_status",
-    "created_at"
+    "created_at",
+    "citations",
+    "text_version_ids"
   ],
   "additionalProperties": false
 }
