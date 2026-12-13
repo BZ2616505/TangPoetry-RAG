@@ -213,8 +213,16 @@ def extract_record_items(value: Any) -> tuple[list[tuple[int, dict[str, Any], st
     raise ValueError("Could not identify a list or mapping of source records.")
 
 
-def directory_snapshot(root: Path) -> dict[str, Any]:
-    files = sorted(root.rglob("*.json"))
+def source_json_files(root: Path, source_kind: str) -> list[Path]:
+    if source_kind == "b1":
+        return sorted(root.rglob("poet.tang.*.json"))
+    if source_kind == "b2":
+        return sorted(path for path in root.rglob("*.json") if path.stem.isdigit())
+    raise ValueError(f"Unsupported chinese-poetry source kind: {source_kind}")
+
+
+def directory_snapshot(root: Path, source_kind: str) -> dict[str, Any]:
+    files = source_json_files(root, source_kind)
     if not files:
         raise FileNotFoundError(f"No JSON files found under {root}")
     aggregate = hashlib.sha256()
@@ -346,10 +354,11 @@ def make_dataset_object(
         },
         "license": license_obj,
         "source_description": source_description,
-        "ingestion_status": "checksum_verified",
+        "ingestion_status": "downloaded",
         "notes": [
-            "Source archive or local directory snapshot was hashed by this importer.",
-            "A directory snapshot checksum is calculated from sorted relative JSON paths and their SHA-256 hashes.",
+            "A local SHA-256 fingerprint was calculated by this importer.",
+            "The calculated fingerprint is not represented as a publisher-checksum verification unless separately compared with an authoritative published checksum.",
+            "A directory snapshot checksum is calculated from sorted relative source JSON paths and their SHA-256 hashes.",
         ],
     }
 
@@ -406,11 +415,12 @@ def chinese_poetry_dataset_info(
     dataset_name: str,
     root: Path,
     retrieved_at: str,
+    source_kind: str,
     role: str = "cross_reference_source",
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     if not root.is_dir():
         raise FileNotFoundError(f"Source directory not found: {root}")
-    snapshot = directory_snapshot(root)
+    snapshot = directory_snapshot(root, source_kind)
     license_obj = {
         "identifier": None,
         "name": None,
@@ -1035,7 +1045,7 @@ def process_chinese_poetry_directory(
     created_at: str,
 ) -> None:
     record_stream, occurrence_stream, text_stream = streams
-    files = sorted(root.rglob("*.json"))
+    files = source_json_files(root, source_kind)
     processed = 0
     skipped_total = 0
 
@@ -1170,13 +1180,13 @@ def run_import(args: argparse.Namespace) -> dict[str, Any]:
         dataset_entries["chinese_poetry_b1"], dataset_snapshots["chinese_poetry_b1"] = (
             chinese_poetry_dataset_info(
                 "chinese_poetry_b1", "chinese-poetry B1 全唐诗",
-                args.b1_dir, retrieved_at
+                args.b1_dir, retrieved_at, "b1"
             )
         )
         dataset_entries["chinese_poetry_b2"], dataset_snapshots["chinese_poetry_b2"] = (
             chinese_poetry_dataset_info(
                 "chinese_poetry_b2", "chinese-poetry B2 御定全唐詩",
-                args.b2_dir, retrieved_at
+                args.b2_dir, retrieved_at, "b2"
             )
         )
     else:
