@@ -2,7 +2,7 @@
 """Build conservative work-candidate mappings for 江行無題一百首.
 
 Run from the repository root:
-    python scripts\build_jiangxing_wuti_work_candidates.py
+    python scripts/build_jiangxing_wuti_work_candidates.py
 
 The script groups records only when supplied normalized_text values match exactly.
 It creates candidate mappings, not historically confirmed work identities.
