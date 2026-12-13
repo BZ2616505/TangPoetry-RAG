@@ -88,8 +88,8 @@ V1.0 规范与 Schema 已合并到 main。统一导入程序正在 feature/unifi
 
 ```bat
 python -m pip install -r requirements.txt
-python scripts\\import_sources_v1.py --jiangxing-regression --out-dir data\\processed\\v1_regression
-python scripts\\validate_v1_schema.py --data-dir data\\processed\\v1_regression
+python scripts\import_sources_v1.py --jiangxing-regression --out-dir data\processed\v1_regression
+python scripts\validate_v1_schema.py --data-dir data\processed\v1_regression
 ```
 
 回归通过后，先运行每个来源最多1000条顶层记录的冒烟测试，再执行全量导入。全量 JSONL 和报告只保存在本地，不提交到 GitHub。
