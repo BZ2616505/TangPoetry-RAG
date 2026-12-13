@@ -8,7 +8,7 @@ TangPoetry-RAG — 南京航空航天大学《大模型原理与技术》2026年
 
 ## 当前状态
 
-工程骨架和第一轮数据源审计已完成。当前本地审计记录数：OpenQTS 48,300 条、chinese-poetry B1 57,607 条、B2 43,103 条。以上均为来源记录数，不等同于独立作品数。已完成《江行无题一百首》四来源候选映射试验（400 条来源单元、205 个候选文本簇），尚未裁决历史作者归属。统一数据模型 V1.0 规范与 JSON Schema 已在功能分支中建立；全量统一导入、检索索引、模型推理、评估及 Web Demo 尚未完成。
+工程骨架和第一轮数据源审计已完成。当前本地审计记录数：OpenQTS 48,300 条、chinese-poetry B1 57,607 条、B2 43,103 条。以上均为来源记录数，不等同于独立作品数。已完成《江行无题一百首》四来源候选映射试验（400 条来源单元、205 个候选文本簇），尚未裁决历史作者归属。统一数据模型 V1.0 规范与9个 JSON Schema 已合并到 main；V1.0 统一导入程序、Schema 验证器和《江行无题》回归测试正在功能分支开发，尚未在用户本地原始数据上实际运行。全量统一导入、检索索引、模型推理、评估及 Web Demo 尚未完成。
 
 ## 课程要求
 
@@ -62,7 +62,7 @@ python scripts\audit_openqts_dataset.py
 
 当前已确认的原始数据规模是 48,300 条来源记录，不等同于去重后的独立作品数量。审计结果以本地实际运行报告为准。
 
-## 标准化知识库生成（V0.3）
+## 旧版 OpenQTS 导出工具（V0.3，非 V1.0 正式入口）
 
 完成 OpenQTS 数据质量审计后，在项目根目录运行：
 
@@ -70,7 +70,7 @@ python scripts\audit_openqts_dataset.py
 python scripts\build_poetry_corpus.py
 ```
 
-程序生成 JSONL 主数据、每条来源记录一个 TXT 文件，以及重复候选复核清单和构建报告。全量数据仅保存在本地，不提交到公开仓库。处理规则见 [docs/corpus_build.md](docs/corpus_build.md)。
+该脚本仅用于旧版 OpenQTS 单数据源导出，生成旧结构 JSONL、TXT 和重复候选清单。它不符合 V1.0 的 SourceRecord / SourceOccurrence / TextVersion 分层要求，不再作为统一知识库正式构建入口。旧版处理规则见 [docs/corpus_build.md](docs/corpus_build.md)。
 
 
 ## 统一数据模型（V1.0）
@@ -79,4 +79,17 @@ python scripts\build_poetry_corpus.py
 
 对应的 JSON Schema 位于 `schemas/`。其中 SourceRecord 表示来源数据中的原始顶层记录，SourceOccurrence 表示记录内的诗歌单元或候选文本单元；两者不能默认视为一一对应。算法生成的 WorkCandidate 也不等同于已经核验的历史作品实体 WorkEntity。
 
-当前 V1.0 规范已进入功能分支，仍需经过全量导入程序验证后再冻结。JSON Schema 约束数据结构，不替代文献考证和人工审核。
+V1.0 规范与 Schema 已合并到 main。统一导入程序正在 feature/unified-ingestion-v1 分支实现，需先通过《江行無題一百首》400来源单元回归，再进行小规模冒烟测试和全量导入。JSON Schema 约束数据结构，不替代文献考证和人工审核。
+
+
+## V1.0 统一导入与验证
+
+统一导入说明见 [docs/data_import_v1.md](docs/data_import_v1.md)。先安装依赖并运行《江行無題一百首》专项回归：
+
+```bat
+python -m pip install -r requirements.txt
+python scripts\\import_sources_v1.py --jiangxing-regression --out-dir data\\processed\\v1_regression
+python scripts\\validate_v1_schema.py --data-dir data\\processed\\v1_regression
+```
+
+回归通过后，先运行每个来源最多1000条顶层记录的冒烟测试，再执行全量导入。全量 JSONL 和报告只保存在本地，不提交到 GitHub。
