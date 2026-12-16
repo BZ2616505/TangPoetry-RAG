@@ -79,6 +79,7 @@ V0.2 的 `poem_id` 在迁移期间可以作为旧版兼容字段，但不得再�
 | TextVersion | `text_version_id` | 某一来源单元的一个文本版本 | 可生成，必须记录转换规则 |
 | WorkCandidate | `candidate_work_id` | 基于明确规则生成的候选匹配簇 | 可以自动生成，但不得宣称历史身份已确认 |
 | WorkEntity | `work_id` | 经证据核验的作品实体 | 不得仅凭文本相同自动确认 |
+| AuthorEntity | `author_id` | 经消歧或待消歧的作者人物实体 | 同名作者不得自动合并 |
 | Evidence | `evidence_id` | 支持或反驳某项主张的证据记录 | 可登记，证据评价需审查 |
 | RAGDocument | `rag_document_id` | 面向检索的派生文档或切片 | 可生成，必须保留引用链 |
 
@@ -101,7 +102,7 @@ V0.2 的 `poem_id` 在迁移期间可以作为旧版兼容字段，但不得再�
 | ID | 建议规则 | 注意事项 |
 |---|---|---|
 | SourceDataset ID | 固定 slug，如 `openqts`、`chinese_poetry_b1`、`chinese_poetry_b2` | B1、B2 虽来自同一仓库，但数据集结构不同，应分开登记 |
-| SourceRecord ID | 来源 slug + 发布版本 + 原始 UID；无 UID 时使用文件路径 + 数组索引 | 不得只用题名或作者生成 |
+| SourceRecord ID | 来源 slug + 发布版本 + 文件路径 + 原始 UID（如有）+ 数组索引 | 不得只用题名或作者生成 |
 | SourceOccurrence ID | SourceRecord ID + 片段定位符；整条记录即一个诗歌单元时用 `self` | B2 子单元必须保留父记录定位 |
 | TextVersion ID | SourceOccurrence ID + 文本角色 + 规范化配置 ID + 文本 SHA-256 | 不同规范化配置不能共用版本 ID |
 | WorkCandidate ID | 候选算法版本/规范化配置 ID + 规范化文本哈希 | 只表示候选匹配簇 |
@@ -109,13 +110,17 @@ V0.2 的 `poem_id` 在迁移期间可以作为旧版兼容字段，但不得再�
 | Evidence ID | 独立生成，如 `EVD-<UUID>` | 每条证据单独可追踪 |
 | RAGDocument ID | 来源单元/文本版本 + 切片策略 + 切片位置 | 重建索引时应能复现或明确版本变化 |
 
-发布版本必须不可变。OpenQTS 可记录 Zenodo DOI 和记录版本；chinese-poetry 应优先记录下载时 Git commit，如未取得 commit，则记录 ZIP SHA-256 和下载 URL。文件路径与数组索引是来源定位的一部分。
+发布版本必须不可变。OpenQTS 记录 Zenodo DOI、记录版本及本地 ZIP SHA-256；chinese-poetry 记录下载时 Git commit（如可取得）及所选 JSON 文件集合的目录快照 SHA-256。未取得 Git commit 时，以目录快照 SHA-256 标识本地版本。文件路径与数组索引始终是来源定位的一部分，即使来源记录有原生 UID，也保留数组索引以避免重复 UID 导致 ID 冲突。
 
 ### 4.1 现有《江行无题》试验输出的迁移说明
 
 现有专项脚本已生成 400 条来源映射、205 个候选文本簇。其 `source_record_id` 是为了专项比对而构造的诗歌级来源标识；尤其 B2 的一条顶层 JSON 记录可拆出100个诗歌文本单元。因此，该试验 ID 在迁移时应映射到 V1.0 的 SourceOccurrence ID，并补充父 SourceRecord ID 和片段定位，不能直接把它当成原始 B2 顶层记录 ID。
 
 现有候选 ID 的哈希规则可保留在试验结果中；全量 V1.0 建议把规范化配置 ID 纳入候选 ID 的生成上下文，防止不同规范化算法产生相同文本串时被误认为同一匹配空间。
+
+### 4.2 数据集与来源分区
+
+`source_dataset_id` 标识一个数据集（如 B1《全唐诗》），`source_partition_id` 标识该数据集中的具体来源分区（如某个 JSON 分片文件）。候选匹配时应同时保留两者：同一数据集的不同文件仍是同一数据集，但可以构成不同来源分区；不能将文件分区误称为独立数据集。`WorkCandidate.source_partition_ids` 用于记录参与候选簇的来源分区。
 
 ## 5. 文本保留与规范化规则
 
@@ -212,6 +217,7 @@ V0.2 的 `poem_id` 在迁移期间可以作为旧版兼容字段，但不得再�
 | `schemas/text_version.schema.json` | 原文及派生文本版本 |
 | `schemas/work_candidate.schema.json` | 算法候选作品簇 |
 | `schemas/work_entity.schema.json` | 经审核的正式作品实体 |
+| `schemas/author_entity.schema.json` | 作者人物实体及名称消歧信息 |
 | `schemas/evidence.schema.json` | 主张及其证据 |
 | `schemas/rag_document.schema.json` | RAG 检索文档/切片 |
 
